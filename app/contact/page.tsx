@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import { createPageMetadata } from "@/app/lib/metadata";
 import { HelpRequestForm } from "@/app/components/help-request-form";
+import { CustomerReviews } from "@/app/components/customer-reviews";
+import { CUSTOMER_REVIEWS } from "@/app/data/customer-reviews";
 import { MontanaSceneBand } from "@/app/components/montana-scene-band";
 import { PageHero } from "@/app/components/page-hero";
 import { SiteFooter } from "@/app/components/site-footer";
@@ -56,6 +58,10 @@ export default function ContactPage() {
         </div>
         <HelpRequestForm />
       </section>
+      <CustomerReviews
+        title="Hear from Northwest customers"
+        reviews={[CUSTOMER_REVIEWS[0], CUSTOMER_REVIEWS[3]]}
+      />
       <MontanaSceneBand scene="city" />
       <section className="contact-prep">
         <h2>Helpful if available</h2>

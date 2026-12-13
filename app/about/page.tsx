@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import { createPageMetadata } from "@/app/lib/metadata";
 import { InquirySection } from "@/app/components/inquiry-section";
+import { CustomerReviews } from "@/app/components/customer-reviews";
+import { CUSTOMER_REVIEWS } from "@/app/data/customer-reviews";
 import { MontanaSceneBand } from "@/app/components/montana-scene-band";
 import { PageHero } from "@/app/components/page-hero";
 import { SiteFooter } from "@/app/components/site-footer";
@@ -166,6 +168,10 @@ export default function AboutPage() {
           <p className="story-ending">He may come from a small town.<br /><strong>But his mission? Eternal.</strong></p>
         </article>
       </section>
+      <CustomerReviews
+        title="What customers say about Northwest"
+        reviews={[CUSTOMER_REVIEWS[1], CUSTOMER_REVIEWS[2]]}
+      />
       <section className="content-section gallery-section" aria-labelledby="gallery-title">
         <div className="content-heading">
           <h2 id="gallery-title">Northwest in the field and the community</h2>

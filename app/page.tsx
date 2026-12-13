@@ -4,6 +4,7 @@ import { HeroReel } from "@/app/components/hero-reel";
 import { HelpRequestForm } from "@/app/components/help-request-form";
 import { MontanaSceneBand } from "@/app/components/montana-scene-band";
 import { MontanaCoverage } from "@/app/components/montana-coverage";
+import { CustomerReviews, GoogleReviewBadge } from "@/app/components/customer-reviews";
 import { SiteFooter } from "@/app/components/site-footer";
 import { SiteHeader } from "@/app/components/site-header";
 import {
@@ -134,10 +135,11 @@ export default function Home() {
             <span className="live-dot" /> Live phone answered 24/7 · Billings, Montana
           </p>
           <h1>
-            Montana bail bonds: we can help you bail out your loved one
+            Northwest Bail Bonds
           </h1>
+          <p className="hero-support">We can help you bail out your family &amp; friends.</p>
           <p className="hero-lede">
-            Call Northwest and we confirm custody, explain the bond, and post it — nights, weekends, and holidays.
+            Montana bail bonds, any hour of any day. Call us now, we&apos;ll find out where they&apos;re being held, walk you through the bond, and get them out.
           </p>
           <div className="hero-actions">
             <a className="button button-primary" href={`tel:${PHONE_LINK}`}>
@@ -164,7 +166,7 @@ export default function Home() {
         <li>Bonded</li>
         <li>Insured</li>
         <li>24/7</li>
-        <li className="trust-rating">4.9★ Google reviews</li>
+        <li className="trust-rating"><GoogleReviewBadge /></li>
         <li className="trust-rating">ThreeBestRated · Top 3</li>
       </ul>
 
@@ -300,6 +302,8 @@ export default function Home() {
         </div>
         <a className="text-link" href="/resources">Explore all guides and official resources <span>→</span></a>
       </section>
+
+      <CustomerReviews title="What customers say about Northwest" variant="home" />
 
       <section className="closing-cta">
         <div>

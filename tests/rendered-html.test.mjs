@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { get as httpGet } from "node:http";
 import test from "node:test";
 import { imageSize } from "image-size";
 
@@ -47,8 +48,9 @@ test("uses the configured public URL for canonical and Open Graph metadata", asy
 
 test("renders the approved homepage lead, concise help form, and a visible Home navigation link", async () => {
   const html = await render("/");
-  assert.match(html, /Montana bail bonds: we can help you bail out your loved one/);
-  assert.match(html, /Call Northwest and we confirm custody/);
+  assert.match(html, /<h1>Northwest Bail Bonds<\/h1>/);
+  assert.match(html, /class="hero-support">We can help you bail out your family &amp; friends\.</);
+  assert.match(html, /Montana bail bonds, any hour of any day/);
   assert.match(html, /<a[^>]+href="\/"[^>]*>Home<\/a>/);
   assert.match(html, /We&#x27;re here to help/);
   assert.match(html, /Ask Northwest for help/);
@@ -56,6 +58,22 @@ test("renders the approved homepage lead, concise help form, and a visible Home 
   assert.doesNotMatch(html, /Here&#x27;s what happens when you call/);
   assert.doesNotMatch(html, /These are the questions that matter/);
   assert.doesNotMatch(html, /24\/7<\/strong><span>Available/);
+});
+
+test("shows the current Google rating and customer review excerpts on all three pages", async () => {
+  const home = await render("/");
+  const about = await render("/about");
+  const contact = await render("/contact");
+  for (const html of [home, about, contact]) {
+    assert.match(html, /5\.0/);
+    assert.match(html.replaceAll("<!-- -->", ""), /640\+ Five-Star Google Reviews/);
+    assert.match(html, /google\.com\/maps\/place\?q=place_id:/);
+    assert.match(html, /Customer experiences shared on Google/);
+  }
+  assert.match(home, /Super friendly help me bail out/);
+  assert.match(about, /securing my son&#x27;s freedom/);
+  assert.match(contact, /Highly recommend, especially on short notice/);
+  assert.doesNotMatch(home, /4\.9★ Google reviews/);
 });
 
 test("gives supporting pages distinct, literal headings", async () => {
@@ -108,6 +126,11 @@ test("renders all 56 real Montana county selections", async () => {
   assert.match(html, /aria-label="Select Yellowstone County"[^>]+aria-pressed="true"/);
 });
 
+test("keeps the county search disabled until its interactive handler is ready", async () => {
+  const html = await render("/service-areas");
+  assert.match(html, /<input[^>]+id="county-search"[^>]+disabled=""/);
+});
+
 test("defines a non-empty jail or sheriff resource for all 56 counties", async () => {
   const siteSource = await readFile(new URL("../app/lib/site.ts", import.meta.url), "utf8");
   const directorySource = await readFile(
@@ -141,14 +164,69 @@ test("renders the county jail directory and private email intake entry point", a
   assert.doesNotMatch(html, /Person(?:&apos;|')s full legal name/);
 });
 
+test("keeps the corrected county links and Yellowstone image description", async () => {
+  const directorySource = await readFile(new URL("../app/data/montana-detention.ts", import.meta.url), "utf8");
+  const yellowstone = await render("/jails/yellowstone-county-detention-facility");
+  assert.match(directorySource, /https:\/\/www\.powellcountymt\.gov\/189\/Detention-Facility/);
+  assert.match(directorySource, /https:\/\/www\.sanderscounty\.gov\/212\/Sheriffs-Office/);
+  assert.match(yellowstone, /alt="Four steps to bail someone out of the Yellowstone County jail from your phone: call Northwest 24\/7, sign the paperwork by e-signature, and post bond from your phone\."/);
+  assert.doesNotMatch(yellowstone, /jail alert/);
+});
+
 test("renders the urgent call and email prompt across the site", async () => {
   for (const pathname of ["/", "/about", "/service-areas", "/contact"]) {
     const html = await render(pathname);
     assert.match(html, /Need a bail bondsman right now\?/);
     assert.match(html, /href="tel:\+14066011225"/);
     assert.match(html, /href="mailto:northwestbailbond@gmail\.com/);
+    assert.match(html, /data-testid="faq-chat-widget"/);
+    assert.match(html, /data-testid="link-faq-chat-phone"/);
     assert.doesNotMatch(html, /href="sms:/);
   }
+});
+
+test("keeps the FAQ chat closed by default while serving a direct-call fallback", async () => {
+  const html = await render("/");
+  assert.match(html, /Need a person now\?/);
+  assert.match(html, /href="tel:\+14066011225"[^>]*data-testid="link-faq-chat-phone"/);
+  assert.doesNotMatch(html, /data-testid="button-faq-chat-launcher"/);
+  assert.doesNotMatch(html, /data-testid="faq-chat-panel"/);
+});
+
+test("validates FAQ chat inputs, rate-limits requests, and keeps live Gemini disabled", async () => {
+  const post = (question, clientIp = "198.51.100.20") => request("/api/faq-chat", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": clientIp,
+    },
+    body: JSON.stringify({ question }),
+  });
+
+  const empty = await post("  ");
+  assert.equal(empty.status, 400);
+  assert.equal((await empty.json()).code, "INVALID_QUESTION");
+
+  const oversized = await post("x".repeat(501));
+  assert.equal(oversized.status, 400);
+  assert.equal((await oversized.json()).code, "INVALID_QUESTION");
+
+  const sensitive = await post("Please call me at 406-555-0199 about the process.");
+  assert.equal(sensitive.status, 400);
+  assert.equal((await sensitive.json()).code, "INVALID_QUESTION");
+
+  const tooLarge = await post("x".repeat(3_000));
+  assert.equal(tooLarge.status, 413);
+
+  for (let attempt = 0; attempt < 15; attempt += 1) {
+    const response = await post("What happens after a bond is posted?", "198.51.100.21");
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).code, "PROVIDER_UNAVAILABLE");
+  }
+  const limited = await post("What happens after a bond is posted?", "198.51.100.21");
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get("retry-after"), "60");
+  assert.equal((await limited.json()).code, "RATE_LIMITED");
 });
 
 test("publishes Northwest's story on Home and Joel Graf's full story on About", async () => {
@@ -242,6 +320,20 @@ test("redirects the legacy How Bail Works address to the current guide", async (
   const response = await request("/how-bail-works", { headers: { accept: "text/html" } });
   assert.equal(response.status, 308);
   assert.match(response.headers.get("location") ?? "", /\/how-to-bail-someone-out$/);
+});
+
+test("redirects www requests to the canonical domain and preserves path and query", async () => {
+  // Node's fetch replaces Host with the URL host; use HTTP to test host routing.
+  const response = await new Promise((resolve, reject) => {
+    httpGet(`${testBaseUrl}/about?ref=test`, {
+      headers: { host: "www.nwbailbonds.com" },
+    }, (result) => {
+      result.resume();
+      resolve(result);
+    }).on("error", reject);
+  });
+  assert.equal(response.statusCode, 308);
+  assert.equal(response.headers.location, "https://nwbailbonds.com/about?ref=test");
 });
 
 test("renders the licensing page with verification content", async () => {
@@ -365,7 +457,21 @@ test("publishes the new SEO pages without reviewer bylines or review schema", as
   ]) {
     const html = await render(pathname);
     assert.doesNotMatch(html, /Reviewed by/i);
-    assert.doesNotMatch(html, /"@type":"FAQPage"/);
+    if (pathname === "/faq") {
+      const faqJsonLd = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      assert.ok(faqJsonLd, "The FAQ page includes FAQPage JSON-LD.");
+      const schema = JSON.parse(faqJsonLd[1]);
+      assert.equal(schema["@type"], "FAQPage");
+      assert.equal(schema.mainEntity.length, 12);
+      assert.ok(schema.mainEntity.every((item) =>
+        item["@type"] === "Question" &&
+        typeof item.name === "string" &&
+        item.acceptedAnswer?.["@type"] === "Answer" &&
+        typeof item.acceptedAnswer.text === "string",
+      ));
+    } else {
+      assert.doesNotMatch(html, /"@type":"FAQPage"/);
+    }
     assert.doesNotMatch(html, /AggregateRating|reviewCount/);
   }
 });

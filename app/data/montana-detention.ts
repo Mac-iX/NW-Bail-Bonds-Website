@@ -403,7 +403,7 @@ const COUNTY_RESOURCES = {
       name: "Powell County Detention Facility",
       city: "Deer Lodge",
       kind: "County detention center",
-      officialUrl: "https://www.powellcountymt.gov/sheriff/page/detention-facility",
+      officialUrl: "https://www.powellcountymt.gov/189/Detention-Facility",
     },
   ],
   Prairie: [
@@ -460,7 +460,7 @@ const COUNTY_RESOURCES = {
       name: "Sanders County Sheriff's Office and Detention",
       city: "Thompson Falls",
       kind: "County detention center",
-      officialUrl: "https://co.sanders.mt.us/212/Sheriffs-Office",
+      officialUrl: "https://www.sanderscounty.gov/212/Sheriffs-Office",
     },
   ],
   Sheridan: [

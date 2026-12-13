@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
   type CountyName,
@@ -19,7 +19,13 @@ function getOfficialLinkLabel(facility: DetentionFacility) {
   return "Detention & Sheriff Information";
 }
 
+const subscribeToHydration = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
+
 export function MontanaCoverage({ compact = false }: { compact?: boolean }) {
+  // Keep prerendered search disabled until React attaches its change handler.
+  const isInteractive = useSyncExternalStore(subscribeToHydration, clientSnapshot, serverSnapshot);
   const [selectedCounty, setSelectedCounty] = useState<CountyName>("Yellowstone");
   const [query, setQuery] = useState("");
   const [selectedFacilityId, setSelectedFacilityId] = useState("yellowstone-county-detention-facility");
@@ -197,6 +203,7 @@ export function MontanaCoverage({ compact = false }: { compact?: boolean }) {
             <input
               id="county-search"
               type="search"
+              disabled={!isInteractive}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search Yellowstone, Gallatin, Missoula…"

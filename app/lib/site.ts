@@ -8,7 +8,7 @@ export const BUSINESS_POSTAL_CODE = "59102";
 export const FACEBOOK_URL = "https://www.facebook.com/p/Northwest-Bail-Bonds-LLC-100063740815259/";
 export const FACEBOOK_REVIEW_URL = "https://www.facebook.com/100063740815259/reviews/";
 export const GOOGLE_BUSINESS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Northwest+Bail+Bonds+Billings+Montana";
+  "https://www.google.com/maps/place?q=place_id:ChIJwaunwfd7SFMR7J9aEtw--8E";
 export const RECOMMENDED_ATTORNEY_URL = "https://lplawpc.com";
 
 const LOCAL_SITE_URL = "http://localhost:3000";

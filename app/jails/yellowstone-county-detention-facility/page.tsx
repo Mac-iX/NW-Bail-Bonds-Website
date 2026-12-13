@@ -173,7 +173,7 @@ export default function YellowstoneJailPage() {
         <figure className="process-phone-visual">
                   <img
                     src="/images/marketing/northwest-bail-bonds-digital-process.jpg"
-                    alt="Four steps to bail someone out of the Yellowstone County jail from your phone: get the jail alert, call Northwest 24/7, sign the paperwork by e-signature, and post bond from your phone."
+                    alt="Four steps to bail someone out of the Yellowstone County jail from your phone: call Northwest 24/7, sign the paperwork by e-signature, and post bond from your phone."
                     title="Digital bail from your phone: call, e-signature, post bond"
                     width="1008"
                     height="1792"

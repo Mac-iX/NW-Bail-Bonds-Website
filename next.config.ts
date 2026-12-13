@@ -17,16 +17,9 @@ const nextConfig: NextConfig = {
         destination: "/how-to-bail-someone-out",
         permanent: true,
       },
-      // The Replit deployment URL must not serve as a second public copy.
       {
         source: "/:path*",
-        has: [{ type: "host", value: "bail-bonds-production.replit.app" }],
-        destination: `https://${PRODUCTION_HOST}/:path*`,
-        permanent: true,
-      },
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "(?<subdomain>.+)\\.replit\\.app" }],
+        has: [{ type: "host", value: "www.nwbailbonds.com" }],
         destination: `https://${PRODUCTION_HOST}/:path*`,
         permanent: true,
       },

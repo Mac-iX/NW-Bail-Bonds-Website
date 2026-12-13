@@ -3,8 +3,11 @@ import "@fontsource/barlow-condensed/400.css";
 import "@fontsource/barlow-condensed/500.css";
 import "@fontsource/barlow-condensed/600.css";
 import "./globals.css";
+import "./components/faq-chat-widget.css";
 import { BASE_URL, EMAIL_ADDRESS, SITE_NAME } from "@/app/lib/site";
 import { UrgentContactPrompt } from "@/app/components/urgent-contact-prompt";
+import { FaqChatWidget } from "@/app/components/faq-chat-widget";
+import { isGeminiProviderEnabled } from "@/app/lib/faq-chat";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -65,5 +68,15 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}<UrgentContactPrompt /></body></html>;
+  const faqChatEnabled = process.env.NEXT_PUBLIC_FAQ_CHAT_ENABLED === "true" &&
+    (process.env.NODE_ENV !== "production" || isGeminiProviderEnabled());
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <UrgentContactPrompt />
+        <FaqChatWidget enabled={faqChatEnabled} />
+      </body>
+    </html>
+  );
 }
